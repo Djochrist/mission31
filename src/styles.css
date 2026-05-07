@@ -1408,6 +1408,89 @@ html[data-theme="dark"] .notif-banner--err  { background: rgba(139,26,26,0.15); 
 .install-banner button { padding: 8px 12px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; }
 .install-banner__close { background: transparent !important; color: var(--ink-faint) !important; padding: 8px !important; }
 
+/* ── iOS install hint (bottom bar) ── */
+.ios-install-hint {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 300;
+  padding: 0 0 env(safe-area-inset-bottom, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  animation: ios-hint-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes ios-hint-in {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ios-install-hint__inner {
+  width: calc(100% - 24px);
+  max-width: 420px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 18px 18px 14px 14px;
+  padding: 14px 14px 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 -4px 32px rgba(10,46,46,0.22);
+  pointer-events: all;
+  margin-bottom: 10px;
+}
+.ios-install-hint__arrow {
+  width: 22px;
+  height: 12px;
+  background: var(--surface);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+  margin-bottom: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.ios-install-hint__icon { color: var(--primary); flex-shrink: 0; display: flex; }
+.ios-install-hint__body { flex: 1; min-width: 0; }
+.ios-install-hint__title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.ios-install-hint__steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+  line-height: 1.4;
+}
+.ios-install-hint__share {
+  display: inline-flex;
+  align-items: center;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 7px;
+  padding: 2px 5px;
+  flex-shrink: 0;
+}
+.ios-install-hint__btn {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ios-install-hint__close {
+  background: transparent;
+  border: none;
+  color: var(--ink-faint);
+  padding: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
 /* ============================================================
    ANIMATIONS
    ============================================================ */

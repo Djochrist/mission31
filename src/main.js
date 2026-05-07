@@ -2181,6 +2181,7 @@ function handleAction(actionEl) {
     case "install-dismiss":
       window.__installSessionDismissed = true;
       document.querySelector(".install-banner")?.remove();
+      document.querySelector(".ios-install-hint")?.remove();
       break;
     case "install-progress-close": {
       const ov = document.getElementById("install-progress");
@@ -2423,7 +2424,38 @@ function triggerInstall() {
 function attachInstallBanner() {
   if (isAppInstalled()) return;
   if (window.__installSessionDismissed) return;
-  if (document.querySelector(".install-banner")) return;
+  if (document.querySelector(".install-banner") || document.querySelector(".ios-install-hint")) return;
+
+  // iOS Safari: show a dedicated bottom hint pointing to the share button
+  if (isIOS() && !deferredPrompt) {
+    const hint = document.createElement("div");
+    hint.className = "ios-install-hint";
+    hint.setAttribute("role", "dialog");
+    hint.setAttribute("aria-label", T().install_ios_title);
+    // iOS share icon SVG
+    const shareIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
+    hint.innerHTML = `
+      <div class="ios-install-hint__inner">
+        <div class="ios-install-hint__icon">${I.bibleSmall}</div>
+        <div class="ios-install-hint__body">
+          <div class="ios-install-hint__title">${T().install_banner_title}</div>
+          <div class="ios-install-hint__steps">
+            <span>${T().install_ios_hint}</span>
+            <span class="ios-install-hint__share">${shareIcon}</span>
+            <span>${T().install_ios_hint2}</span>
+          </div>
+        </div>
+        <button class="ios-install-hint__btn" data-action="install">${T().install_banner_btn}</button>
+        <button class="ios-install-hint__close" data-action="install-dismiss" aria-label="${getLang() === "en" ? "Dismiss" : "Masquer"}">${I.close}</button>
+      </div>
+      <div class="ios-install-hint__arrow"></div>
+    `;
+    document.body.appendChild(hint);
+    return;
+  }
+
+  // Android / Desktop: standard top banner (only shown when beforeinstallprompt fired)
+  if (!deferredPrompt) return;
   const el = document.createElement("div");
   el.className = "install-banner";
   el.setAttribute("role", "dialog");
