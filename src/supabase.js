@@ -142,3 +142,78 @@ export async function fetchGlobalStats() {
     return null;
   }
 }
+
+// ============================================================
+// Espace Communauté — témoignages et partages
+// ============================================================
+
+// Poster un témoignage (statut "pending" jusqu'à approbation admin).
+export async function postShare({ authorName, message, dayCompleted }) {
+  if (!supabase) return { ok: false, error: "supabase_disabled" };
+  const payload = {
+    client_id: clientId(),
+    author_name: (authorName || "Anonyme").trim().slice(0, 60),
+    message: (message || "").trim().slice(0, 500),
+    day_completed: dayCompleted || null,
+    status: "pending",
+  };
+  try {
+    const { error } = await supabase.from("mission31_shares").insert(payload);
+    if (error) throw error;
+    return { ok: true };
+  } catch (err) {
+    console.warn("postShare failed:", err);
+    return { ok: false, error: err.message };
+  }
+}
+
+// Récupère les témoignages approuvés (vue publique).
+export async function getApprovedShares() {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from("mission31_shares")
+      .select("id, author_name, message, day_completed, created_at")
+      .eq("status", "approved")
+      .order("created_at", { ascending: false })
+      .limit(60);
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.warn("getApprovedShares failed:", err);
+    return [];
+  }
+}
+
+// Admin : tous les témoignages (toutes statuts).
+export async function adminGetShares() {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from("mission31_shares")
+      .select("id, author_name, message, day_completed, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw error;
+    return data || [];
+  } catch (err) {
+    console.warn("adminGetShares failed:", err);
+    return [];
+  }
+}
+
+// Admin : mettre à jour le statut d'un témoignage.
+export async function adminUpdateShare(id, status) {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase
+      .from("mission31_shares")
+      .update({ status })
+      .eq("id", id);
+    if (error) throw error;
+    return true;
+  } catch (err) {
+    console.warn("adminUpdateShare failed:", err);
+    return false;
+  }
+}

@@ -663,7 +663,7 @@ html[data-theme="dark"] .notif-banner--err  { background: rgba(139,26,26,0.15); 
 }
 .tabbar__inner {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   height: var(--tab-h);
 }
 .tab {
@@ -671,15 +671,17 @@ html[data-theme="dark"] .notif-banner--err  { background: rgba(139,26,26,0.15); 
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10px;
   color: var(--ink-faint);
   font-weight: 500;
   background: none;
   border: none;
   cursor: pointer;
   transition: color 0.15s;
+  padding: 0 2px;
 }
+.tab svg { width: 20px; height: 20px; }
 .tab[aria-current="page"] { color: var(--primary); }
 .tab svg { display: block; }
 
@@ -1407,89 +1409,6 @@ html[data-theme="dark"] .notif-banner--err  { background: rgba(139,26,26,0.15); 
 .install-banner__sub { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
 .install-banner button { padding: 8px 12px; border-radius: 10px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 600; }
 .install-banner__close { background: transparent !important; color: var(--ink-faint) !important; padding: 8px !important; }
-
-/* ── iOS install hint (bottom bar) ── */
-.ios-install-hint {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 300;
-  padding: 0 0 env(safe-area-inset-bottom, 0);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-  animation: ios-hint-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-}
-@keyframes ios-hint-in {
-  from { opacity: 0; transform: translateY(100%); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.ios-install-hint__inner {
-  width: calc(100% - 24px);
-  max-width: 420px;
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: 18px 18px 14px 14px;
-  padding: 14px 14px 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 -4px 32px rgba(10,46,46,0.22);
-  pointer-events: all;
-  margin-bottom: 10px;
-}
-.ios-install-hint__arrow {
-  width: 22px;
-  height: 12px;
-  background: var(--surface);
-  clip-path: polygon(50% 100%, 0 0, 100% 0);
-  margin-bottom: 0;
-  pointer-events: none;
-  opacity: 0.9;
-}
-.ios-install-hint__icon { color: var(--primary); flex-shrink: 0; display: flex; }
-.ios-install-hint__body { flex: 1; min-width: 0; }
-.ios-install-hint__title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
-.ios-install-hint__steps {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--ink-soft);
-  flex-wrap: wrap;
-  line-height: 1.4;
-}
-.ios-install-hint__share {
-  display: inline-flex;
-  align-items: center;
-  background: var(--primary);
-  color: #fff;
-  border-radius: 7px;
-  padding: 2px 5px;
-  flex-shrink: 0;
-}
-.ios-install-hint__btn {
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.ios-install-hint__close {
-  background: transparent;
-  border: none;
-  color: var(--ink-faint);
-  padding: 6px;
-  flex-shrink: 0;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-}
 
 /* ============================================================
    ANIMATIONS
@@ -2876,3 +2795,331 @@ html[data-theme="dark"] .how-tip { color: var(--primary); }
 .settings-contact-row__body { flex: 1; }
 .settings-contact-row__title { font-size: 14px; font-weight: 600; color: var(--ink); }
 .settings-contact-row__sub { font-size: 12px; color: var(--ink-faint); margin-top: 2px; }
+
+/* ============================================================
+   BUTTON VARIANTS — Community & Design polish
+   ============================================================ */
+.btn {
+  box-shadow: 0 2px 8px rgba(45, 138, 138, 0.18);
+  letter-spacing: 0.01em;
+}
+.btn:hover {
+  box-shadow: 0 4px 16px rgba(45, 138, 138, 0.28);
+  transform: translateY(-1px);
+}
+.btn:active { transform: scale(0.97) translateY(0); box-shadow: none; }
+
+.btn--community {
+  background: linear-gradient(135deg, #1a5c5c 0%, var(--primary) 100%);
+  color: #fff;
+  border: none;
+}
+.btn--community:hover { background: linear-gradient(135deg, var(--primary) 0%, #1f7a7a 100%); }
+
+/* ============================================================
+   ESPACE COMMUNAUTÉ
+   ============================================================ */
+.communaute {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px 0 24px;
+}
+
+.communaute__header {
+  text-align: center;
+  padding: 20px 0 8px;
+}
+
+.communaute__icon {
+  width: 52px;
+  height: 52px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.communaute__title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.communaute__sub {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.communaute__share-form {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.communaute__form-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+
+.communaute__posted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px;
+  background: rgba(52, 199, 89, 0.1);
+  border-radius: var(--radius-sm);
+  color: var(--success);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.communaute__offline-note {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 14px;
+  padding: 16px;
+}
+
+.communaute__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.communaute__loading,
+.communaute__empty {
+  text-align: center;
+  color: var(--ink-faint);
+  font-size: 14px;
+  padding: 24px;
+}
+
+.share-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-soft);
+  border-left: 3px solid var(--primary);
+}
+
+.share-card__author {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.share-card__msg {
+  font-size: 14px;
+  color: var(--ink);
+  line-height: 1.55;
+  margin: 0 0 8px;
+  white-space: pre-wrap;
+}
+
+.share-card__meta {
+  font-size: 12px;
+  color: var(--ink-faint);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ============================================================
+   ADMIN PAGE (/admi)
+   ============================================================ */
+.admi-login {
+  max-width: 340px;
+  margin: 40px auto 0;
+  text-align: center;
+  padding: 0 4px;
+}
+
+.admi-login__icon {
+  width: 56px;
+  height: 56px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+}
+
+.admi-login__title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.admi-login__sub {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin: 0 0 24px;
+}
+
+.admi-login__error {
+  margin-top: 12px;
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admi {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px 0 32px;
+}
+
+.admi__section {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.admi__section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.admi__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+.admi__badge--green { background: var(--success); }
+.admi__badge--red   { background: var(--danger); }
+
+.admi__empty {
+  font-size: 13px;
+  color: var(--ink-faint);
+  margin: 0;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.admi-card {
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--surface-soft);
+  border-left: 3px solid var(--line);
+}
+.admi-card:last-child { margin-bottom: 0; }
+.admi-card--approved { border-left-color: var(--success); }
+.admi-card--rejected { border-left-color: var(--danger); opacity: 0.65; }
+.admi-card--pending  { border-left-color: var(--accent); }
+
+.admi-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.admi-card__meta strong { color: var(--ink); font-weight: 700; }
+
+.admi-card__status {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--line-soft);
+  color: var(--ink-soft);
+}
+.admi-card__status--approved { background: rgba(52,199,89,0.12); color: var(--success); }
+.admi-card__status--rejected { background: rgba(239,83,80,0.12); color: var(--danger); }
+.admi-card__status--pending  { background: rgba(247,185,85,0.15); color: #b38300; }
+
+.admi-card__msg {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.5;
+  margin: 0 0 10px;
+  white-space: pre-wrap;
+}
+
+.admi-card__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.admi-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s;
+}
+.admi-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.admi-btn--approve { background: rgba(52,199,89,0.12); color: var(--success); }
+.admi-btn--approve:hover { background: rgba(52,199,89,0.22); }
+.admi-btn--reject  { background: rgba(239,83,80,0.1); color: var(--danger); }
+.admi-btn--reject:hover  { background: rgba(239,83,80,0.2); }
+
+/* ============================================================
+   DARK MODE — Community & Admin
+   ============================================================ */
+html[data-theme="dark"] .share-card,
+html[data-theme="dark"] .communaute__share-form,
+html[data-theme="dark"] .admi__section {
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+html[data-theme="dark"] .admi-card {
+  background: var(--surface-muted);
+}
+html[data-theme="dark"] .admi-card__status--pending { color: var(--accent); }
+
+/* ============================================================
+   ADMIN — Note de modération
+   ============================================================ */
+.admi__moderation-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(45, 138, 138, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  border: 1px solid var(--primary-soft);
+}
+.admi__moderation-note a { color: var(--primary); font-weight: 600; text-decoration: underline; }
+.admi__moderation-note code { background: var(--surface-muted); padding: 1px 5px; border-radius: 4px; font-size: 12px; }

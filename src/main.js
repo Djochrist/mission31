@@ -5,7 +5,7 @@
 import appIconUrl from "./assets/icon-512.png";
 import { readings, passagesText } from "./data/readings.js";
 import { badges, unlockedBadges } from "./data/badges.js";
-import { fetchGlobalStats, markInstalled, registerUser, syncProgress } from "./supabase.js";
+import { fetchGlobalStats, markInstalled, registerUser, syncProgress, postShare, getApprovedShares, adminGetShares, supabaseEnabled } from "./supabase.js";
 import { CELEBRATION, REFLECTION_QUESTION, REREAD_MESSAGES, COMPLETION_MESSAGES, TOUR_BADGES, TOASTS } from "./data/messages.js";
 import {
   loadBible,
@@ -80,6 +80,45 @@ let globalStats = null;
 let globalStatsLoading = false;
 let globalStatsLoadedAt = 0;
 let globalStatsUnavailable = false;
+
+// Community shares state
+let communauteShares = null;
+let communauteLoading = false;
+let communauteLoadedAt = 0;
+let communauteSharePosted = false;
+
+// Admin state
+let adminShares = null;
+let adminLoading = false;
+
+// Admin password hash (SHA-256 of "mission31")
+const ADMIN_PW_HASH = "e0b853b658c71644b9217cfb887e8048cec6e46983ed8b500082af0eb384d35c";
+const ADMIN_SESSION_KEY = "mission31:admin:v1";
+
+async function sha256hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+function isAdminAuthed() { return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1"; }
+function setAdminAuthed(v) { if (v) sessionStorage.setItem(ADMIN_SESSION_KEY, "1"); else sessionStorage.removeItem(ADMIN_SESSION_KEY); }
+
+async function refreshCommunauteShares() {
+  if (communauteLoading || Date.now() - communauteLoadedAt < 60000) return;
+  communauteLoading = true;
+  const shares = await getApprovedShares();
+  communauteLoading = false;
+  communauteShares = shares;
+  communauteLoadedAt = Date.now();
+  if (getRoute().name === "communaute") render();
+}
+
+async function refreshAdminShares() {
+  adminLoading = true;
+  const shares = await adminGetShares();
+  adminLoading = false;
+  adminShares = shares;
+  if (getRoute().name === "admi" && isAdminAuthed()) render();
+}
 
 // ------------------------------------------------------------
 // i18n helper — retourne le bon dictionnaire selon la langue
@@ -499,6 +538,7 @@ const routes = [
   "welcome", "home", "reading", "accelerated", "planning", "stats", "rewards",
   "share", "help", "offline", "reminders", "completion",
   "bible", "memory", "settings", "notes", "how",
+  "communaute", "admi",
 ];
 
 function getRoute() {
@@ -590,6 +630,9 @@ const I = {
   highlighter: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l-6 6v3h3l6-6"/><path d="M22 4l-3.5-3.5a2 2 0 0 0-2.83 0l-9 9a2 2 0 0 0 0 2.83l1.5 1.5a2 2 0 0 0 2.83 0l9-9a2 2 0 0 0 0-2.83z"/></svg>`,
   edit: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`,
   share: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
+  tabCommunity: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+  approve: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  reject: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
 };
 
 const badgeIcons = { rocket: I.rocket, key: I.key, lock: I.lock, shield: I.shield, compass: I.compass, trophy: I.trophy, bolt: I.bolt, flame: I.flameSpec, medal: I.medal };
@@ -609,12 +652,14 @@ function topbar({ title, leftAction, rightActions = [] }) {
 }
 
 function tabbar(active) {
+  const lang = getLang();
   const tabs = [
-    { id: "home",     icon: I.tabHome,    label: T().tab_home },
-    { id: "planning", icon: I.tabPlan,    label: T().tab_planning },
-    { id: "rewards",  icon: I.trophy,     label: T().tab_rewards },
-    { id: "stats",    icon: I.tabStats,   label: T().tab_stats },
-    { id: "help",     icon: I.tabHelp,    label: T().tab_help },
+    { id: "home",       icon: I.tabHome,       label: T().tab_home },
+    { id: "planning",   icon: I.tabPlan,       label: T().tab_planning },
+    { id: "rewards",    icon: I.trophy,        label: T().tab_rewards },
+    { id: "stats",      icon: I.tabStats,      label: T().tab_stats },
+    { id: "communaute", icon: I.tabCommunity,  label: lang === "en" ? "Community" : "Famille" },
+    { id: "help",       icon: I.tabHelp,       label: T().tab_help },
   ];
   return `
     <nav class="tabbar"><div class="tabbar__inner">
@@ -1348,6 +1393,10 @@ function viewCompletion() {
           ` : ""}
 
           <button class="btn" data-action="new-run">${cta}</button>
+          ${supabaseEnabled ? `
+          <button class="btn btn--community" style="margin-top:10px;" data-action="open-share-modal">
+            ${I.tabCommunity} ${lang === "en" ? "Share my testimony" : "Partager mon témoignage"}
+          </button>` : ""}
           <button class="btn btn--ghost" style="margin-top:10px;" data-nav="home">${T().completion_home_btn}</button>
         </div>
       </main>
@@ -1884,6 +1933,173 @@ function escapeHtml(s) {
 // ------------------------------------------------------------
 // Render
 // ------------------------------------------------------------
+// ============================================================
+// Vue Communauté
+// ============================================================
+function viewCommunaute() {
+  const lang = getLang();
+  const isEN = lang === "en";
+  const shares = communauteShares;
+  const isLoading = communauteLoading || !communauteShares;
+
+  function shareCard(s) {
+    const d = new Date(s.created_at);
+    const dateStr = `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth()+1).toString().padStart(2, "0")}/${d.getFullYear()}`;
+    return `
+      <div class="share-card">
+        <div class="share-card__author">${escapeHtml(s.author_name || "Anonyme")}</div>
+        <p class="share-card__msg">${escapeHtml(s.message)}</p>
+        <div class="share-card__meta">
+          ${s.day_completed ? `${I.check} ${isEN ? "Day" : "Jour"} ${s.day_completed}/31 · ` : ""}${dateStr}
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="shell">
+      ${topbar({
+        title: isEN ? "Community" : "Communauté",
+        leftAction: `<button class="topbar__btn" data-action="back">${I.back}</button>`,
+      })}
+      <main class="view">
+        <div class="communaute">
+
+          <div class="communaute__header">
+            <div class="communaute__icon">${I.tabCommunity}</div>
+            <h2 class="communaute__title">${isEN ? "Testimonies" : "Témoignages"}</h2>
+            <p class="communaute__sub">${isEN
+              ? "Encouraging words from readers who finished the mission."
+              : "Les témoignages de lecteurs qui ont accompli la mission."}</p>
+          </div>
+
+          ${supabaseEnabled ? `
+            <div class="communaute__share-form card" id="shareForm">
+              <h3 class="communaute__form-title">${isEN ? "Share your experience" : "Partager votre vécu"}</h3>
+              ${communauteSharePosted ? `
+                <div class="communaute__posted">
+                  ${I.check} ${isEN
+                    ? "Thank you! Your testimony will appear after review."
+                    : "Merci ! Votre témoignage apparaîtra après validation."}
+                </div>` : `
+                <div class="field">
+                  <label for="shareAuthor">${isEN ? "Your name (optional)" : "Votre prénom (optionnel)"}</label>
+                  <input type="text" id="shareAuthor" maxlength="60" placeholder="${isEN ? "Anonymous" : "Anonyme"}" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="shareMsg">${isEN ? "Your message*" : "Votre message*"}</label>
+                  <textarea id="shareMsg" rows="3" maxlength="500" placeholder="${isEN
+                    ? "What has this mission brought you?"
+                    : "Qu'est-ce que cette mission vous a apporté ?"}"></textarea>
+                </div>
+                <button class="btn" data-action="community-post">${isEN ? "Submit" : "Envoyer"}</button>
+              `}
+            </div>
+          ` : `
+            <div class="communaute__offline-note">
+              ${isEN ? "Community requires an internet connection." : "La communauté nécessite une connexion."}
+            </div>
+          `}
+
+          ${supabaseEnabled ? `
+          <div class="communaute__list" id="shareList">
+            ${isLoading
+              ? `<div class="communaute__loading">${I.bookOpen} ${isEN ? "Loading…" : "Chargement…"}</div>`
+              : shares && shares.length > 0
+                ? shares.map(shareCard).join("")
+                : `<div class="communaute__empty">${isEN ? "No testimonies yet. Be the first!" : "Pas encore de témoignages. Soyez le premier !"}</div>`
+            }
+          </div>` : ""}
+        </div>
+      </main>
+      ${tabbar("communaute")}
+    </div>`;
+}
+
+// ============================================================
+// Vue Admin (/admi)
+// ============================================================
+function viewAdmi() {
+  const lang = getLang();
+  const authed = isAdminAuthed();
+
+  if (!authed) {
+    return `
+      <div class="shell">
+        ${topbar({ title: "Administration", leftAction: `<button class="topbar__btn" data-action="back">${I.back}</button>` })}
+        <main class="view view--no-tabs">
+          <div class="admi-login">
+            <div class="admi-login__icon">${I.lock}</div>
+            <h2 class="admi-login__title">Espace Admin</h2>
+            <p class="admi-login__sub">Mission 31</p>
+            <form id="adminLoginForm" onsubmit="event.preventDefault()">
+              <div class="field">
+                <label for="adminPw">Mot de passe</label>
+                <input type="password" id="adminPw" placeholder="••••••••" autocomplete="current-password" />
+              </div>
+              <button class="btn" type="submit" data-action="admin-login">Connexion</button>
+              <div id="adminLoginError" class="admi-login__error" hidden>Mot de passe incorrect.</div>
+            </form>
+          </div>
+        </main>
+      </div>`;
+  }
+
+  const pending = (adminShares || []).filter((s) => s.status === "pending");
+  const approved = (adminShares || []).filter((s) => s.status === "approved");
+  const rejected = (adminShares || []).filter((s) => s.status === "rejected");
+
+  function adminCard(s) {
+    const d = new Date(s.created_at);
+    const dateStr = `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth()+1).toString().padStart(2, "0")}/${d.getFullYear()}`;
+    return `
+      <div class="admi-card admi-card--${s.status}">
+        <div class="admi-card__meta">
+          <strong>${escapeHtml(s.author_name)}</strong>
+          <span class="admi-card__status admi-card__status--${s.status}">${s.status}</span>
+          <span>${dateStr}</span>
+          ${s.day_completed ? `· Jour ${s.day_completed}/31` : ""}
+        </div>
+        <p class="admi-card__msg">${escapeHtml(s.message)}</p>
+      </div>`;
+  }
+
+  return `
+    <div class="shell">
+      ${topbar({
+        title: "Administration",
+        leftAction: `<button class="topbar__btn" data-action="back">${I.back}</button>`,
+        rightActions: [`<button class="topbar__btn" data-action="admin-logout" title="Déconnexion">${I.close}</button>`],
+      })}
+      <main class="view view--no-tabs">
+        <div class="admi">
+          <div class="admi__moderation-note">
+            ${I.info}
+            <span>Pour approuver ou rejeter un témoignage, utilisez le
+              <a href="https://supabase.com/dashboard/project/rcuhvdmrtdsvpvlvbmlm/editor" target="_blank" rel="noopener noreferrer">Table Editor Supabase</a>
+              — modifiez la colonne <code>status</code> de <em>pending</em> à <em>approved</em> ou <em>rejected</em>.
+            </span>
+          </div>
+          <div class="admi__section">
+            <h3 class="admi__section-title">En attente <span class="admi__badge">${pending.length}</span></h3>
+            ${adminLoading ? `<div class="communaute__loading">${I.bookOpen} Chargement…</div>` : ""}
+            ${pending.length === 0 && !adminLoading ? `<p class="admi__empty">Aucun témoignage en attente.</p>` : ""}
+            ${pending.map(adminCard).join("")}
+          </div>
+          <div class="admi__section">
+            <h3 class="admi__section-title">Approuvés <span class="admi__badge admi__badge--green">${approved.length}</span></h3>
+            ${approved.length === 0 ? `<p class="admi__empty">Aucun témoignage approuvé.</p>` : ""}
+            ${approved.map(adminCard).join("")}
+          </div>
+          <div class="admi__section">
+            <h3 class="admi__section-title">Rejetés <span class="admi__badge admi__badge--red">${rejected.length}</span></h3>
+            ${rejected.length === 0 ? `<p class="admi__empty">Aucun.</p>` : ""}
+            ${rejected.map(adminCard).join("")}
+          </div>
+        </div>
+      </main>
+    </div>`;
+}
+
 const VIEWS = {
   welcome: viewWelcome,
   home: viewHome,
@@ -1902,6 +2118,8 @@ const VIEWS = {
   settings: viewSettings,
   notes: viewNotes,
   how: viewHow,
+  communaute: viewCommunaute,
+  admi: viewAdmi,
 };
 
 function render() {
@@ -1923,6 +2141,10 @@ function render() {
     renderBibleContent(r.params || {});
   } else if (route === "stats") {
     refreshGlobalStats();
+  } else if (route === "communaute") {
+    refreshCommunauteShares();
+  } else if (route === "admi" && isAdminAuthed() && !adminShares) {
+    refreshAdminShares();
   }
 }
 
@@ -2181,7 +2403,6 @@ function handleAction(actionEl) {
     case "install-dismiss":
       window.__installSessionDismissed = true;
       document.querySelector(".install-banner")?.remove();
-      document.querySelector(".ios-install-hint")?.remove();
       break;
     case "install-progress-close": {
       const ov = document.getElementById("install-progress");
@@ -2369,6 +2590,59 @@ function handleAction(actionEl) {
       }
       break;
     }
+
+    case "open-share-modal": {
+      navigate("communaute");
+      break;
+    }
+
+    case "community-post": {
+      const author = (document.getElementById("shareAuthor")?.value || "").trim();
+      const message = (document.getElementById("shareMsg")?.value || "").trim();
+      const isEN = getLang() === "en";
+      if (!message) { showToast(isEN ? "Please write a message." : "Veuillez écrire un message."); break; }
+      const btn = actionEl;
+      btn.disabled = true;
+      btn.textContent = isEN ? "Sending…" : "Envoi…";
+      postShare({ authorName: author || "Anonyme", message, dayCompleted: completedCount() >= 31 ? 31 : (completedCount() || null) })
+        .then((result) => {
+          if (result.ok) {
+            communauteSharePosted = true;
+            render();
+            showToast(isEN ? "Sent! Thank you 🙏" : "Envoyé ! Merci 🙏");
+          } else {
+            showToast(isEN ? "Error sending. Try again." : "Erreur d'envoi. Réessayez.");
+            btn.disabled = false;
+            btn.textContent = isEN ? "Submit" : "Envoyer";
+          }
+        });
+      break;
+    }
+
+    case "admin-login": {
+      const pw = (document.getElementById("adminPw")?.value || "");
+      const errorEl = document.getElementById("adminLoginError");
+      sha256hex(pw).then((hash) => {
+        if (hash === ADMIN_PW_HASH) {
+          setAdminAuthed(true);
+          adminShares = null;
+          render();
+          refreshAdminShares();
+        } else {
+          if (errorEl) errorEl.hidden = false;
+          document.getElementById("adminPw").value = "";
+        }
+      });
+      break;
+    }
+
+    case "admin-logout": {
+      setAdminAuthed(false);
+      adminShares = null;
+      navigate("home");
+      break;
+    }
+
   }
 }
 
@@ -2424,38 +2698,7 @@ function triggerInstall() {
 function attachInstallBanner() {
   if (isAppInstalled()) return;
   if (window.__installSessionDismissed) return;
-  if (document.querySelector(".install-banner") || document.querySelector(".ios-install-hint")) return;
-
-  // iOS Safari: show a dedicated bottom hint pointing to the share button
-  if (isIOS() && !deferredPrompt) {
-    const hint = document.createElement("div");
-    hint.className = "ios-install-hint";
-    hint.setAttribute("role", "dialog");
-    hint.setAttribute("aria-label", T().install_ios_title);
-    // iOS share icon SVG
-    const shareIcon = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
-    hint.innerHTML = `
-      <div class="ios-install-hint__inner">
-        <div class="ios-install-hint__icon">${I.bibleSmall}</div>
-        <div class="ios-install-hint__body">
-          <div class="ios-install-hint__title">${T().install_banner_title}</div>
-          <div class="ios-install-hint__steps">
-            <span>${T().install_ios_hint}</span>
-            <span class="ios-install-hint__share">${shareIcon}</span>
-            <span>${T().install_ios_hint2}</span>
-          </div>
-        </div>
-        <button class="ios-install-hint__btn" data-action="install">${T().install_banner_btn}</button>
-        <button class="ios-install-hint__close" data-action="install-dismiss" aria-label="${getLang() === "en" ? "Dismiss" : "Masquer"}">${I.close}</button>
-      </div>
-      <div class="ios-install-hint__arrow"></div>
-    `;
-    document.body.appendChild(hint);
-    return;
-  }
-
-  // Android / Desktop: standard top banner (only shown when beforeinstallprompt fired)
-  if (!deferredPrompt) return;
+  if (document.querySelector(".install-banner")) return;
   const el = document.createElement("div");
   el.className = "install-banner";
   el.setAttribute("role", "dialog");
