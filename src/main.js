@@ -109,7 +109,20 @@ async function refreshCommunauteShares() {
   communauteLoading = false;
   communauteShares = shares;
   communauteLoadedAt = Date.now();
-  if (getRoute().name === "communaute") render();
+  if (getRoute().name === "communaute") {
+    const author = document.getElementById("shareAuthor")?.value;
+    const message = document.getElementById("shareMsg")?.value;
+    const activeId = document.activeElement?.id;
+    const scroll = window.scrollY;
+    const submitting = document.querySelector("[data-action=community-post]")?.disabled;
+    if (!submitting) {
+      render();
+      if (author !== undefined && document.getElementById("shareAuthor")) document.getElementById("shareAuthor").value = author;
+      if (message !== undefined && document.getElementById("shareMsg")) document.getElementById("shareMsg").value = message;
+      if (activeId === "shareAuthor" || activeId === "shareMsg") document.getElementById(activeId)?.focus({preventScroll:true});
+      window.scrollTo(0,scroll);
+    }
+  }
 }
 
 async function refreshAdminShares() {
@@ -724,9 +737,7 @@ function viewHome() {
   const lang = getLang();
   const activeDay = getActiveDay();
   const day = activeDay;
-  const communityCta = lang !== "en"
-    ? `<a class="group-cta" href="${WHATSAPP_GROUP_URL}" target="_blank" rel="noopener noreferrer">${I.whatsapp}<span class="group-cta__text">${T().home_community} <em>Mission 31</em></span><span class="group-cta__arrow">→</span></a>`
-    : "";
+  const communityCta = `<button class="group-cta" data-nav="communaute">${I.tabCommunity}<span class="group-cta__text">${lang === "en" ? "Community messages" : "Messages du groupe"}</span><span class="group-cta__arrow" aria-hidden="true">→</span></button>`;
   const today = readings.find((r) => r.day === day);
   const passages = today ? today.passages.map((p) => translatePassage(p, lang)).join(", ") : "...";
   const pct = progressPct();
@@ -1028,8 +1039,8 @@ function viewStats() {
           <div class="card donut-card">
             <div class="donut">
               <svg width="160" height="160" viewBox="0 0 140 140">
-                <circle cx="70" cy="70" r="60" fill="none" stroke="#eef1f2" stroke-width="14"/>
-                <circle cx="70" cy="70" r="60" fill="none" stroke="#2d8a8a" stroke-width="14"
+                <circle cx="70" cy="70" r="60" fill="none" stroke="var(--surface-muted)" stroke-width="12"/>
+                <circle cx="70" cy="70" r="60" fill="none" stroke="var(--primary)" stroke-width="12"
                   stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/>
               </svg>
               <div class="donut__inner">
@@ -1037,6 +1048,7 @@ function viewStats() {
                 <div class="donut__label">${lang === "en" ? "Progress" : "Progression"}</div>
               </div>
             </div>
+            <div class="donut-summary"><h2>${lang === "en" ? "My reading progress" : "Ma progression"}</h2><p>${completedCount()} / 31 ${lang === "en" ? "days completed" : "jours validés"}</p><span>${remaining31} ${lang === "en" ? "days remaining" : "jours restants"}</span></div>
           </div>
 
           <div class="stats-grid">
@@ -1045,7 +1057,7 @@ function viewStats() {
               <div class="stat-tile__value">${completedCount()} / 31</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-tile__label">${lang === "en" ? "Current streak" : "Streak actuel"} ${I.flame}</div>
+              <div class="stat-tile__label">${lang === "en" ? "Current streak" : "Série en cours"} ${I.flame}</div>
               <div class="stat-tile__value">${streakCount()} ${lang === "en" ? "days" : "jours"}</div>
             </div>
             <div class="stat-tile">
@@ -1053,7 +1065,7 @@ function viewStats() {
               <div class="stat-tile__value">${longestStreak()} ${lang === "en" ? "days" : "jours"}</div>
             </div>
             <div class="stat-tile">
-              <div class="stat-tile__label">${lang === "en" ? "Days ahead" : "Jours gagnés"}</div>
+              <div class="stat-tile__label">${lang === "en" ? "Days ahead" : "Jours d’avance"}</div>
               <div class="stat-tile__value">${daysGained()} ${lang === "en" ? "days" : "jours"}</div>
             </div>
           </div>
@@ -1137,6 +1149,7 @@ function viewRewards() {
       ${topbar({ title: T().rewards_title })}
       <main class="view">
         <div class="rewards">
+          <section class="rewards-intro"><span class="rewards-intro__icon">${I.trophy}</span><div><h2>${lang === "en" ? "My achievements" : "Mes récompenses"}</h2><p>${unlocked.size} / ${badges.length} ${lang === "en" ? "reading badges unlocked" : "badges de lecture débloqués"}</p></div></section>
           <h3 class="rewards__section-title">${lang === "en" ? "Progress badges" : "Badges de progression"}</h3>
           <div class="badge-grid">${completedB.map(renderBadge).join("")}</div>
 
@@ -1937,82 +1950,64 @@ function escapeHtml(s) {
 // Vue Communauté
 // ============================================================
 function viewCommunaute() {
-  const lang = getLang();
-  const isEN = lang === "en";
-  const shares = communauteShares;
-  const isLoading = communauteLoading || !communauteShares;
-
+  const lang = getLang(), en = lang === "en";
+  const t = (fr, eng) => en ? eng : fr;
+  const shares = communauteShares || [];
+  const loading = communauteLoading || !communauteShares;
   function shareCard(s) {
+    const rawName = String(s.author_name || "").trim();
+    const anonymous = !rawName || /^(anonyme|anonymous)$/i.test(rawName);
+    const name = anonymous ? t("Anonyme","Anonymous") : rawName;
+    const initials = anonymous ? "A" : Array.from(name).slice(0,1).join("").toLocaleUpperCase(lang);
     const d = new Date(s.created_at);
-    const dateStr = `${d.getDate().toString().padStart(2, "0")}/${(d.getMonth()+1).toString().padStart(2, "0")}/${d.getFullYear()}`;
-    return `
-      <div class="share-card">
-        <div class="share-card__author">${escapeHtml(s.author_name || "Anonyme")}</div>
-        <p class="share-card__msg">${escapeHtml(s.message)}</p>
-        <div class="share-card__meta">
-          ${s.day_completed ? `${I.check} ${isEN ? "Day" : "Jour"} ${s.day_completed}/31 · ` : ""}${dateStr}
-        </div>
-      </div>`;
+    const date = Number.isFinite(d.getTime()) ? d.toLocaleDateString(lang, {day:"numeric",month:"short",year:"numeric"}) : "";
+    const day = Number(s.day_completed);
+    return `<article class="community-message">
+      <header class="community-message__head">
+        <span class="community-avatar" aria-hidden="true">${escapeHtml(initials)}</span>
+        <div class="community-message__identity"><strong>${escapeHtml(name)}</strong><time>${escapeHtml(date)}</time></div>
+        ${Number.isInteger(day) && day > 0 && day <= 31 ? `<span class="community-day">${I.check} ${t("Jour","Day")} ${day}/31</span>` : ""}
+      </header>
+      <p class="community-message__text">${escapeHtml(String(s.message || ""))}</p>
+    </article>`;
   }
-
-  return `
-    <div class="shell">
-      ${topbar({
-        title: isEN ? "Community" : "Communauté",
-        leftAction: `<button class="topbar__btn" data-action="back">${I.back}</button>`,
-      })}
-      <main class="view">
-        <div class="communaute">
-
-          <div class="communaute__header">
-            <div class="communaute__icon">${I.tabCommunity}</div>
-            <h2 class="communaute__title">${isEN ? "Testimonies" : "Témoignages"}</h2>
-            <p class="communaute__sub">${isEN
-              ? "Encouraging words from readers who finished the mission."
-              : "Les témoignages de lecteurs qui ont accompli la mission."}</p>
-          </div>
-
-          ${supabaseEnabled ? `
-            <div class="communaute__share-form card" id="shareForm">
-              <h3 class="communaute__form-title">${isEN ? "Share your experience" : "Partager votre vécu"}</h3>
-              ${communauteSharePosted ? `
-                <div class="communaute__posted">
-                  ${I.check} ${isEN
-                    ? "Thank you! Your testimony will appear after review."
-                    : "Merci ! Votre témoignage apparaîtra après validation."}
-                </div>` : `
-                <div class="field">
-                  <label for="shareAuthor">${isEN ? "Your name (optional)" : "Votre prénom (optionnel)"}</label>
-                  <input type="text" id="shareAuthor" maxlength="60" placeholder="${isEN ? "Anonymous" : "Anonyme"}" autocomplete="off" />
-                </div>
-                <div class="field">
-                  <label for="shareMsg">${isEN ? "Your message*" : "Votre message*"}</label>
-                  <textarea id="shareMsg" rows="3" maxlength="500" placeholder="${isEN
-                    ? "What has this mission brought you?"
-                    : "Qu'est-ce que cette mission vous a apporté ?"}"></textarea>
-                </div>
-                <button class="btn" data-action="community-post">${isEN ? "Submit" : "Envoyer"}</button>
-              `}
-            </div>
-          ` : `
-            <div class="communaute__offline-note">
-              ${isEN ? "Community requires an internet connection." : "La communauté nécessite une connexion."}
-            </div>
-          `}
-
-          ${supabaseEnabled ? `
-          <div class="communaute__list" id="shareList">
-            ${isLoading
-              ? `<div class="communaute__loading">${I.bookOpen} ${isEN ? "Loading…" : "Chargement…"}</div>`
-              : shares && shares.length > 0
-                ? shares.map(shareCard).join("")
-                : `<div class="communaute__empty">${isEN ? "No testimonies yet. Be the first!" : "Pas encore de témoignages. Soyez le premier !"}</div>`
-            }
-          </div>` : ""}
+  return `<div class="shell">
+    ${topbar({title:t("Groupe","Community")})}
+    <main class="view"><div class="communaute">
+      <section class="community-hero">
+        <span class="community-hero__icon" aria-hidden="true">${I.tabCommunity}</span>
+        <div class="community-hero__copy">
+          <span class="community-eyebrow">MISSION 31</span>
+          <h1>${t("Ensemble dans la Parole","Together in the Word")}</h1>
+          <p>${t("Un espace pour partager tes réflexions, témoignages et encouragements.","A space to share reflections, testimonies and encouragement.")}</p>
         </div>
-      </main>
-      ${tabbar("communaute")}
-    </div>`;
+      </section>
+      ${supabaseEnabled ? `<div class="community-layout">
+        <section class="community-compose" aria-label="${t("Écrire un message","Write a message")}">
+          <div class="community-compose__head">
+            <span class="community-avatar" aria-hidden="true">${I.pen}</span>
+            <div><h2>${t("Partager un message","Share a message")}</h2><p>${t("Écris un encouragement ou une réflexion.","Write an encouragement or reflection.")}</p></div>
+          </div>
+          <div id="shareForm">
+            ${communauteSharePosted ? `<div class="communaute__posted" role="status">${I.check}<div><strong>${t("Message envoyé","Message submitted")}</strong><p>${t("Il sera publié après modération.","It will appear after review.")}</p></div></div>` : `
+              <div class="field"><label for="shareAuthor">${t("Pseudonyme (facultatif)","Display name (optional)")}</label><input type="text" id="shareAuthor" maxlength="60" placeholder="${t("Anonyme","Anonymous")}" autocomplete="off"/></div>
+              <div class="field"><label for="shareMsg">${t("Ton message","Your message")}</label><textarea id="shareMsg" rows="4" maxlength="500" placeholder="${t("Qu’as-tu retenu de ta lecture ?","What stood out in your reading?")}" aria-describedby="communityPrivacy"></textarea></div>
+              <p class="community-privacy" id="communityPrivacy">${I.info}<span>${t("Les messages sont publics après validation. Ne partage pas tes coordonnées ou d’informations privées.","Messages are public after review. Do not share contact details or private information.")}</span></p>
+              <button type="button" class="btn community-submit" data-action="community-post">${I.pen} ${t("Envoyer pour validation","Submit for review")}</button>
+            `}
+          </div>
+        </section>
+        <section class="community-feed" aria-label="${t("Messages de la communauté","Community messages")}">
+          <div class="community-feed__head"><h2>${t("Messages récents","Recent messages")}</h2>${!loading ? `<span class="community-count">${shares.length}</span>` : ""}</div>
+          <div class="communaute__list" id="shareList" aria-live="polite" aria-busy="${loading}">
+            ${loading ? `<div class="community-empty" role="status"><span class="community-avatar">${I.bookOpen}</span><p>${t("Chargement des messages…","Loading messages…")}</p></div>` :
+              shares.length ? shares.map(shareCard).join("") : `<div class="community-empty"><span class="community-avatar">${I.tabCommunity}</span><h3>${t("Aucun message à afficher","No messages to display")}</h3><p>${t("Les messages approuvés apparaîtront ici.","Approved messages will appear here.")}</p></div>`}
+          </div>
+        </section>
+      </div>` : `<div class="community-empty"><span class="community-avatar">${I.info}</span><h3>${t("Groupe indisponible","Community unavailable")}</h3><p>${t("Réessaie plus tard.","Try again later.")}</p></div>`}
+    </div></main>
+    ${tabbar("communaute")}
+  </div>`;
 }
 
 // ============================================================
@@ -2600,7 +2595,7 @@ function handleAction(actionEl) {
       const author = (document.getElementById("shareAuthor")?.value || "").trim();
       const message = (document.getElementById("shareMsg")?.value || "").trim();
       const isEN = getLang() === "en";
-      if (!message) { showToast(isEN ? "Please write a message." : "Veuillez écrire un message."); break; }
+      if (!message || message.length > 500 || author.length > 60) { showToast(isEN ? "Write a message of 1–500 characters; name max 60." : "Écris un message de 1 à 500 caractères ; pseudonyme de 60 caractères maximum."); break; }
       const btn = actionEl;
       btn.disabled = true;
       btn.textContent = isEN ? "Sending…" : "Envoi…";
@@ -2613,7 +2608,7 @@ function handleAction(actionEl) {
           } else {
             showToast(isEN ? "Error sending. Try again." : "Erreur d'envoi. Réessayez.");
             btn.disabled = false;
-            btn.textContent = isEN ? "Submit" : "Envoyer";
+            btn.textContent = isEN ? "Submit for review" : "Envoyer pour validation";
           }
         });
       break;
