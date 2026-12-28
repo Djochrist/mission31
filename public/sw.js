@@ -14,6 +14,7 @@ const SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "./icons/favicon.svg",
+  "./icons/book-cross.svg?v=20261228",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
