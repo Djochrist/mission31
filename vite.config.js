@@ -1,4 +1,5 @@
 import { defineConfig } from "vite";
+import { generateBrandIcons } from "./scripts/brand-icons.mjs";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -13,6 +14,7 @@ function swVersionPlugin() {
     name: "sw-version",
     apply: "build",
     closeBundle() {
+      generateBrandIcons(join(__dirname, "dist", "icons"));
       const swPath = join(__dirname, "dist", "sw.js");
       if (!existsSync(swPath)) return;
       try {
