@@ -658,11 +658,11 @@ function tabbar(active) {
     { id: "planning",   icon: I.tabPlan,       label: T().tab_planning },
     { id: "rewards",    icon: I.trophy,        label: T().tab_rewards },
     { id: "stats",      icon: I.tabStats,      label: T().tab_stats },
-    { id: "communaute", icon: I.tabCommunity,  label: lang === "en" ? "Community" : "Famille" },
+    { id: "communaute", icon: I.tabCommunity,  label: lang === "en" ? "Community" : "Groupe" },
     { id: "help",       icon: I.tabHelp,       label: T().tab_help },
   ];
   return `
-    <nav class="tabbar"><div class="tabbar__inner">
+    <nav class="tabbar" aria-label="${lang === "en" ? "Main navigation" : "Navigation principale"}"><div class="tabbar__inner">
       ${tabs.map((t) => `
         <button class="tab" data-nav="${t.id}" ${active === t.id ? 'aria-current="page"' : ""}>
           ${t.icon}<span>${t.label}</span>
@@ -749,8 +749,8 @@ function viewHome() {
       <main class="view">
         <div class="home">
           <div class="card day-card">
-            <div class="day-card__label">${lang === "en" ? "Day" : "Jour"} <strong style="color:var(--primary);font-size:24px;font-weight:700;">${day}</strong> / 31 · ${escapeHtml(passages)}</div>
-            <div class="day-card__sub" style="margin-top:14px;">${dayStatus}</div>
+            <div class="day-card__label">${lang === "en" ? "Day" : "Jour"} <strong>${day}</strong> / 31</div>
+            <div class="day-card__sub">${dayStatus}</div>
             <div class="day-card__passages">${resume ? T().home_resume_at(escapeHtml(resume.label)) : escapeHtml(passages)}</div>
             <div class="day-card__meta">
               <span class="reading-time-badge">${I.clock} ${formatReadingTime(todayMinutes)}</span>
@@ -782,13 +782,13 @@ function viewHome() {
           </div>
 
           ${!isAppInstalled() ? `
-            <div class="install-card" data-action="install">
+            <button type="button" class="install-card" data-action="install">
               <div class="install-card__icon">${I.install}</div>
               <div class="install-card__body">
                 <div class="install-card__title">${T().home_install_title}</div>
                 <div class="install-card__sub">${T().home_install_sub}</div>
               </div>
-            </div>
+            </button>
           ` : ""}
 
           ${memVerse ? `
@@ -998,8 +998,8 @@ function viewStats() {
   const pct = progressPct();
   const C = 2 * Math.PI * 60;
   const offset = C - (pct / 100) * C;
-  const hasGlobalVisitors = Number.isFinite(Number(globalStats?.total_users));
-  const hasInstalledUsers = Number.isFinite(Number(globalStats?.installed_users));
+  const hasGlobalVisitors = globalStats?.total_users != null && Number.isFinite(Number(globalStats.total_users));
+  const hasInstalledUsers = globalStats?.installed_users != null && Number.isFinite(Number(globalStats.installed_users));
   const visitorCount = hasGlobalVisitors ? Number(globalStats.total_users) : null;
   const installedUsers = hasInstalledUsers ? Number(globalStats.installed_users) : null;
   const unavailableLabel = T().stats_unavail;
