@@ -7,7 +7,7 @@ export const FR = {
   // ── Accueil splash ──────────────────────────────────────────
   welcome_subtitle: "Lis le Nouveau Testament<br/>en 31 jours",
   welcome_start: "Commencer la mission",
-  welcome_whatsapp: "Rejoindre le groupe WhatsApp Mission 31",
+  welcome_whatsapp: "Rejoindre le groupe WhatsApp",
   welcome_verse: "« Ta parole est une lampe à mes pieds,<br/>et une lumière sur mon sentier. »",
   welcome_verse_ref: "Psaumes 119:105",
   welcome_lang_label: "Langue / Language",
@@ -23,7 +23,7 @@ export const FR = {
 
   // ── Barre d'onglets ─────────────────────────────────────────
   tab_home: "Accueil",
-  tab_planning: "Planning",
+  tab_planning: "Plan",
   tab_stats: "Stats",
   tab_rewards: "Badges",
   tab_help: "Aide",
@@ -46,7 +46,7 @@ export const FR = {
   home_mem_label: "Verset à mémoriser aujourd'hui",
   home_progress_title: "Progression globale",
   home_progress_days: (n) => `${n} / 31 jours`,
-  home_streak_label: "Streak actuel",
+  home_streak_label: "Série en cours",
   home_streak_days: (n) => `${n} jours`,
   home_badges_label: "Mes badges",
   home_badges_value: (n) => `${n} débloqués →`,
@@ -75,11 +75,11 @@ export const FR = {
     { count: 10, title: "10 jours", sub: "Mode intensif" },
     { count: 15, title: "15 jours", sub: "Mode marathon" },
   ],
-  acc_callout: (s) => `Estimation : environ ${s * 4} à ${s * 6} minutes de lecture. Assure-toi d'avoir le temps nécessaire pour bien comprendre la Parole.`,
+  acc_callout: (s) => `Valide ${s} jour${s > 1 ? "s" : ""} uniquement après avoir terminé les lectures correspondantes.`,
   acc_confirm: (s) => `Je confirme avoir lu ${s} jour${s > 1 ? "s" : ""}`,
 
   // ── Planning ─────────────────────────────────────────────────
-  planning_title: "Planning",
+  planning_title: "Plan de lecture",
   planning_sub: (label) => `${label} · 31 jours pour finir`,
   planning_today: "Aujourd'hui",
 
@@ -87,16 +87,16 @@ export const FR = {
   stats_title: "Stats",
   stats_mission: "Ma Mission",
   stats_days_done: "jours validés",
-  stats_streak_cur: "streak actuel",
-  stats_streak_long: "plus long streak",
+  stats_streak_cur: "série en cours",
+  stats_streak_long: "meilleure série",
   stats_ahead: "jours d'avance",
   stats_double: "jours x2",
   stats_triple: "jours x3",
   stats_notes: "notes",
   stats_global_title: "Communauté",
-  stats_visitors_title: "Ont entendu parler de Mission 31",
-  stats_installed_title: "Sont dans la mission",
-  stats_visitors_caption: "Vous n'êtes pas seul : ces chiffres sont partagés par toute la communauté Mission 31.",
+  stats_visitors_title: "Utilisateurs comptabilisés",
+  stats_installed_title: "Installations enregistrées",
+  stats_visitors_caption: "Données agrégées de la communauté.",
   stats_unavail: "Pas encore disponible",
   stats_loading: "...",
 
@@ -113,9 +113,9 @@ export const FR = {
   share_card_msg: (p) => `Je lis ${p}<br/>dans le Nouveau Testament.`,
   share_whatsapp: "Partager sur WhatsApp",
   share_native: "Enregistrer / Partager",
-  share_text: (day) => `Je suis la mission #Mission31 ! Jour ${day}/31. Je lis le Nouveau Testament en 31 jours. Rejoins-moi :`,
+  share_text: (day) => `#Mission31 · Jour ${day}/31. Je lis le Nouveau Testament en 31 jours. Rejoins-moi :`,
   share_day_label: (day) => `JOUR ${day} / 31`,
-  share_img_line1: "Je suis la mission",
+  share_img_line1: "Je participe à Mission 31",
   share_img_line2: "et je lis le Nouveau Testament",
   share_img_line3: "en 31 jours.",
 
@@ -131,12 +131,12 @@ export const FR = {
   help_install_title: "Installer l'application",
   help_install_sub: "Accès rapide depuis l'écran d'accueil, fonctionne hors ligne",
   help_installed_title: "Application installée",
-  help_installed_sub: "Mission 31 fonctionne déjà comme une app native",
+  help_installed_sub: "Mission 31 est accessible depuis ton appareil.",
 
   // ── Hors ligne ───────────────────────────────────────────────
   offline_title: "Mode hors ligne",
   offline_heading: "Tu es hors ligne",
-  offline_msg: "Pas d'inquiétude — la Bible complète et tes notes sont disponibles sans connexion.",
+  offline_msg: "Les textes déjà téléchargés, tes notes et ta progression restent accessibles hors ligne.",
   offline_btn: "Compris",
   offline_available_title: "Disponible hors ligne",
   offline_read_bible: "Lire la Bible",
@@ -148,7 +148,7 @@ export const FR = {
   rem_title: "Rappels",
   rem_toggle: "Activer les rappels",
   rem_times_title: "Heures de rappel",
-  rem_times_sub: "Choisis 1 ou 2 heures où tu veux être rappelé.",
+  rem_times_sub: "Choisis tes heures de rappel.",
   rem_add_btn: "Ajouter une heure",
   rem_msg_label: "Message de rappel",
   rem_msg_placeholder: "N'oublie pas ta lecture du jour.",
@@ -163,7 +163,7 @@ export const FR = {
   // ── Complétion ───────────────────────────────────────────────
   completion_title: "Mission accomplie !",
   completion_days_done: "Jours complétés",
-  completion_tours: "Tours accomplis",
+  completion_tours: "Missions terminées",
   completion_tour_badges: "Badges de fidélité",
   completion_home_btn: "Retour à l'accueil",
 
@@ -283,7 +283,7 @@ export const FR = {
   how_notes_title: "Notes & surlignage",
   how_notes_body: "Dans le lecteur de Bible intégré, <strong>appuie sur n'importe quel verset</strong> pour l'annoter ou le surligner en jaune, vert, bleu ou rose. Tes notes sont organisées par jour de lecture et restent accessibles depuis les raccourcis du lecteur et des statistiques.",
   how_rem_title: "Rappels & notifications",
-  how_rem_body: "Active les rappels pour ne jamais oublier ta lecture du jour. Tu peux configurer <strong>jusqu'à 4 heures de rappel</strong> personnalisées et un message motivant.",
+  how_rem_body: "Configure jusqu’à quatre heures de rappel et un message personnalisé. Les rappels fonctionnent lorsque l’application est ouverte et que les notifications sont autorisées.",
   how_rem_btn: "Configurer mes rappels →",
   how_badges_title: "Badges & progression",
   how_badges_body: "À chaque jour validé, tu progresses et débloques des <strong>badges</strong> de progression, de fidélité et spéciaux. Tu peux suivre ton avancement dans l'onglet Stats et partager ta progression avec ta communauté via WhatsApp.",
@@ -296,7 +296,7 @@ export const FR = {
   toast_date_bad: "Date invalide.",
   toast_date_saved: "Date de début mise à jour.",
   toast_reset_confirm: "Réinitialiser toutes les données ? Cette action est irréversible.",
-  toast_newrun_confirm: "Démarrer une nouvelle lancée ? Ta progression sera remise à zéro mais ton historique de tours est conservé.",
+  toast_newrun_confirm: "Commencer une nouvelle mission ? Ta progression actuelle sera réinitialisée, mais tes missions terminées seront conservées.",
   toast_note_empty: "La note ne peut pas être vide.",
   toast_note_delete_confirm: "Supprimer cette note ?",
   toast_mem_required: "Référence et texte du verset requis.",
@@ -324,7 +324,7 @@ export const FR = {
     "Fais défiler puis choisis <strong>« Sur l'écran d'accueil »</strong>.",
     "Confirme avec <strong>« Ajouter »</strong> en haut à droite.",
   ],
-  install_ios_note: "L'app apparaîtra avec son icône, comme une vraie application.",
+  install_ios_note: "Mission 31 apparaîtra sur ton écran d’accueil.",
   install_android_title: "Installer sur Android",
   install_android_steps: [
     "Ouvre le <strong>menu</strong> de ton navigateur (les trois points en haut à droite).",
@@ -338,7 +338,7 @@ export const FR = {
     "Cherche <strong>« Installer Mission 31 »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.",
     "Confirme l'installation.",
   ],
-  install_other_note: "L'app fonctionnera ensuite comme une application native, même hors ligne.",
+  install_other_note: "Ouvre Mission 31 depuis son icône. Le contenu mis en cache reste accessible hors ligne.",
 
   // ── Modale note rapide ───────────────────────────────────────
   quick_note_title: "Note rapide",
@@ -433,7 +433,7 @@ export const EN = {
     { count: 10, title: "10 days", sub: "Intensive mode" },
     { count: 15, title: "15 days", sub: "Marathon mode" },
   ],
-  acc_callout: (s) => `Estimated: about ${s * 4} to ${s * 6} minutes of reading. Make sure you have enough time to understand the Word.`,
+  acc_callout: (s) => `Confirm ${s} day${s > 1 ? "s" : ""} only after completing the corresponding readings.`,
   acc_confirm: (s) => `I confirm I have read ${s} day${s > 1 ? "s" : ""}`,
 
   // ── Schedule ─────────────────────────────────────────────────
@@ -452,9 +452,9 @@ export const EN = {
   stats_triple: "triple days",
   stats_notes: "notes",
   stats_global_title: "Community",
-  stats_visitors_title: "Have heard of Mission 31",
-  stats_installed_title: "Are on the mission",
-  stats_visitors_caption: "You are not alone: these numbers are shared across the whole Mission 31 community.",
+  stats_visitors_title: "Recorded users",
+  stats_installed_title: "Recorded installations",
+  stats_visitors_caption: "Aggregated community data.",
   stats_unavail: "Not available yet",
   stats_loading: "...",
 
@@ -489,12 +489,12 @@ export const EN = {
   help_install_title: "Install the app",
   help_install_sub: "Quick access from your home screen, works offline",
   help_installed_title: "App installed",
-  help_installed_sub: "Mission 31 is already running like a native app",
+  help_installed_sub: "Mission 31 is available on your device.",
 
   // ── Offline ──────────────────────────────────────────────────
   offline_title: "Offline mode",
   offline_heading: "You are offline",
-  offline_msg: "No worries — the full Bible and your notes are available without a connection.",
+  offline_msg: "Downloaded texts, notes and progress remain available offline.",
   offline_btn: "Got it",
   offline_available_title: "Available offline",
   offline_read_bible: "Read the Bible",
@@ -506,7 +506,7 @@ export const EN = {
   rem_title: "Reminders",
   rem_toggle: "Enable reminders",
   rem_times_title: "Reminder times",
-  rem_times_sub: "Choose 1 or 2 times when you want to be reminded.",
+  rem_times_sub: "Choose your reminder times.",
   rem_add_btn: "Add a time",
   rem_msg_label: "Reminder message",
   rem_msg_placeholder: "Don't forget your daily reading.",
@@ -521,7 +521,7 @@ export const EN = {
   // ── Completion ───────────────────────────────────────────────
   completion_title: "Mission complete!",
   completion_days_done: "Days completed",
-  completion_tours: "Rounds completed",
+  completion_tours: "Completed missions",
   completion_tour_badges: "Loyalty badges",
   completion_home_btn: "Back to home",
 
@@ -641,7 +641,7 @@ export const EN = {
   how_notes_title: "Notes & highlighting",
   how_notes_body: "In the built-in Bible reader, <strong>tap any verse</strong> to annotate it or highlight it in yellow, green, blue or pink. Your notes are organized by reading day and remain accessible from reader shortcuts and statistics.",
   how_rem_title: "Reminders & notifications",
-  how_rem_body: "Enable reminders to never forget your daily reading. You can set <strong>up to 4 custom reminder times</strong> and a motivating message.",
+  how_rem_body: "Set up to four reminder times and a custom message. Reminders work while the app is open and notifications are allowed.",
   how_rem_btn: "Set up my reminders →",
   how_badges_title: "Badges & progress",
   how_badges_body: "Each validated day, you progress and unlock <strong>badges</strong> for progress, loyalty and special achievements. Track your progress in the Stats tab and share it with your community via WhatsApp.",
@@ -682,7 +682,7 @@ export const EN = {
     "Scroll and choose <strong>\"Add to Home Screen\"</strong>.",
     "Confirm with <strong>\"Add\"</strong> in the top right.",
   ],
-  install_ios_note: "The app will appear with its icon, just like a real application.",
+  install_ios_note: "Mission 31 will appear on your home screen.",
   install_android_title: "Install on Android",
   install_android_steps: [
     "Open your browser <strong>menu</strong> (the three dots in the top right).",
@@ -696,7 +696,7 @@ export const EN = {
     "Look for <strong>\"Install Mission 31\"</strong> or <strong>\"Add to home screen\"</strong>.",
     "Confirm the installation.",
   ],
-  install_other_note: "The app will then work like a native application, even offline.",
+  install_other_note: "Open Mission 31 from its icon. Cached content remains available offline.",
 
   // ── Quick note modal ──────────────────────────────────────────
   quick_note_title: "Quick note",
