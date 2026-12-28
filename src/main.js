@@ -2,7 +2,7 @@
 // MISSION 31 : Application principale (Vanilla JS · PWA)
 // ============================================================
 
-import appIconUrl from "./assets/icon-512.png";
+const appIconUrl = "./icons/book-cross.svg?v=20261228";
 import { readings, passagesText } from "./data/readings.js";
 import { badges, unlockedBadges } from "./data/badges.js";
 import { fetchGlobalStats, markInstalled, registerUser, syncProgress, postShare, getApprovedShares, adminGetShares, supabaseEnabled } from "./supabase.js";
