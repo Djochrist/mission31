@@ -60,15 +60,9 @@ for(const [file,route] of pages){
    await page.screenshot({path:CAP+'/'+file+'-complet.png',fullPage:true,animations:'disabled'});
  }
 }
-await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('mission31:state:v1'));s.theme='dark';s.readerMode='night';localStorage.setItem('mission31:state:v1',JSON.stringify(s));});
-await page.reload({waitUntil:'domcontentloaded'});
-// The init script reinitializes on reload; set the dark theme through the real settings UI.
-await page.goto(base+'#/settings');await page.locator('.theme-opt').first().waitFor();
-const dark=page.locator('[data-action="theme-set"][data-theme="dark"], [data-action="theme"][data-theme="dark"], [data-theme="dark"].theme-opt');
-if(await dark.count())await dark.first().click();else await page.evaluate(()=>{const root=document.documentElement;root.setAttribute('data-theme','dark')});
 await page.goto(base+'#/home');await page.waitForTimeout(350);await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await page.screenshot({path:CAP+'/20-accueil-sombre.png',animations:'disabled'});
 // For the group, capture the feed separately without losing the composer screenshot.
-await page.goto(base+'#/communaute');await page.locator('.community-message').first().waitFor();await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'));await page.locator('.community-feed').scrollIntoViewIfNeeded();await page.screenshot({path:CAP+'/21-groupe-messages.png',animations:'disabled'});
+await page.goto(base+'#/communaute');await page.locator('.community-message').first().waitFor();await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'));await page.locator('.community-feed').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(200);await page.screenshot({path:CAP+'/21-groupe-messages.png',animations:'disabled'});
 await copyFile('dist/icons/icon-512.png',OUT+'/logo.png');
 await copyFile('dist/icons/book-cross.svg',OUT+'/logo.svg');
 
@@ -86,7 +80,7 @@ await browser.close();
 const segments=[];
 for(let i=0;i<chosen.length;i++){
  const name=String(i).padStart(2,'0'),src=SCENE+'/'+name+'.png',out=SCENE+'/'+name+'.mp4';segments.push(out);
- execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',src,'-vf',"scale=2560:1440,zoompan=z='1.015+0.00017*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=84:s=1280x720:fps=24,fade=t=in:st=0:d=0.18:color=0x0b302e,fade=t=out:st=3.32:d=0.18:color=0x0b302e",'-t','3.5','-an','-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p',out],{stdio:'inherit'});
+ execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',src,'-vf',"scale=1920:1080,zoompan=z='1.015+0.00017*on':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=84:s=1280x720:fps=24,fade=t=in:st=0:d=0.18:color=0x0b302e,fade=t=out:st=3.32:d=0.18:color=0x0b302e",'-t','3.5','-an','-c:v','libx264','-preset','ultrafast','-crf','23','-pix_fmt','yuv420p',out],{stdio:'inherit'});
 }
 await writeFile(SCENE+'/concat.txt',segments.map(x=>"file '"+path.basename(x)+"'").join('\n')+'\n');
 execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',SCENE+'/concat.txt','-c','copy','-movflags','+faststart',OUT+'/mission31-presentation.mp4'],{stdio:'inherit'});
