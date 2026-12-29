@@ -5,8 +5,15 @@ import path from 'node:path';
 
 const OUT='portfolio-media', CAP=OUT+'/captures', SCENE=OUT+'/scenes';
 await mkdir(CAP,{recursive:true}); await mkdir(SCENE,{recursive:true});
+// Keep the actual installation lifecycle, but let the page's mock API requests
+// bypass the service worker so the demo never talks to production Supabase.
+const workerFile='dist/sw.js';
+const worker=await readFile(workerFile,'utf8');
+const foreignBlock='if (url.origin !== location.origin) {\n    event.respondWith(fetch(req).catch(() => caches.match(req)));\n    return;\n  }';
+if(!worker.includes(foreignBlock))throw new Error('Unexpected service worker cross-origin handler');
+await writeFile(workerFile,worker.replace(foreignBlock,'if (url.origin !== location.origin) return;'));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'fr-FR',timezoneId:'Africa/Lubumbashi',isMobile:true,hasTouch:true,serviceWorkers:'block'});
+const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,locale:'fr-FR',timezoneId:'Africa/Lubumbashi',isMobile:true,hasTouch:true,serviceWorkers:'allow'});
 const now=new Date(), start=new Date(now);start.setDate(start.getDate()-7);
 const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Africa/Lubumbashi'}).format(now);
 const state={startedAt:start.toISOString(),progress:Object.fromEntries(Array.from({length:7},(_,i)=>[i+1,{done:true,doneAt:new Date(start.getTime()+i*86400000).toISOString(),batchSize:1}])),theme:'light',lang:'fr',completionCount:0,notes:[{id:'demo-1',dayRef:7,chapterRef:'Matthieu 7',title:'Mettre la Parole en pratique',content:'Prendre le temps de réfléchir à ce que je lis et de l’appliquer au quotidien.',createdAt:now.toISOString(),updatedAt:now.toISOString()}],memoryVerses:[{id:'demo-verse',date,ref:'Jean 13:34',text:'Aimez-vous les uns les autres.',addedAt:now.toISOString()}],reminders:{enabled:true,times:['08:00','20:00'],message:'N’oublie pas ta lecture du jour.'},highlights:{}};
@@ -45,8 +52,19 @@ const pages=[
  ['18-bienvenue','welcome','Mission 31','Le Nouveau Testament en 31 jours.'],
  ['19-admin-connexion','admi','Administration','Écran de connexion uniquement.']
 ];
-await page.goto(base,{waitUntil:'domcontentloaded'});
-await page.evaluate(()=>document.fonts.ready);
+await page.goto(base,{waitUntil:'load'});
+await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller)&&(await caches.keys()).some(k=>k.startsWith('mission31-')),null,{timeout:60000});
+// The app reloads when the worker takes control; wait for that reload too.
+await page.waitForTimeout(2200);
+await page.waitForLoadState('networkidle');
+async function readyForCapture(){
+ await page.locator('#app .shell').waitFor({state:'visible',timeout:30000});
+ await page.locator('#install-progress, .install-progress').waitFor({state:'detached',timeout:30000});
+ await page.evaluate(()=>document.fonts.ready);
+ await page.waitForTimeout(250);
+ if(await page.locator('#install-progress, .install-progress').count())throw Error('Installation overlay appeared again');
+}
+await readyForCapture();
 for(const [file,route] of pages){
  await page.goto(base+'#/'+route,{waitUntil:'domcontentloaded'});
  await page.locator('#app .shell').waitFor({timeout:15000});
@@ -55,14 +73,16 @@ for(const [file,route] of pages){
  await page.evaluate(()=>document.fonts.ready);
  await page.waitForTimeout(350);
  await page.evaluate(()=>scrollTo(0,0));
+ await readyForCapture();
  await page.screenshot({path:CAP+'/'+file+'.png',animations:'disabled'});
  if(['planning','communaute','settings','notes','memory','how','help','stats','rewards','reading'].includes(route)){
+   await readyForCapture();
    await page.screenshot({path:CAP+'/'+file+'-complet.png',fullPage:true,animations:'disabled'});
  }
 }
-await page.goto(base+'#/home');await page.waitForTimeout(350);await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await page.screenshot({path:CAP+'/20-accueil-sombre.png',animations:'disabled'});
+await page.goto(base+'#/home');await page.waitForTimeout(350);await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await readyForCapture();await page.screenshot({path:CAP+'/20-accueil-sombre.png',animations:'disabled'});
 // For the group, capture the feed separately without losing the composer screenshot.
-await page.goto(base+'#/communaute');await page.locator('.community-message').first().waitFor();await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'));await page.locator('.community-feed').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(200);await page.screenshot({path:CAP+'/21-groupe-messages.png',animations:'disabled'});
+await page.goto(base+'#/communaute');await page.locator('.community-message').first().waitFor();await page.evaluate(()=>document.documentElement.setAttribute('data-theme','light'));await page.locator('.community-feed').evaluate(el=>el.scrollIntoView({block:'start'}));await page.waitForTimeout(200);await readyForCapture();await page.screenshot({path:CAP+'/21-groupe-messages.png',animations:'disabled'});
 await copyFile('dist/icons/icon-512.png',OUT+'/logo.png');
 await copyFile('dist/icons/book-cross.svg',OUT+'/logo.svg');
 
@@ -84,4 +104,4 @@ for(let i=0;i<chosen.length;i++){
 }
 await writeFile(SCENE+'/concat.txt',segments.map(x=>"file '"+path.basename(x)+"'").join('\n')+'\n');
 execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',SCENE+'/concat.txt','-c','copy','-movflags','+faststart',OUT+'/mission31-presentation.mp4'],{stdio:'inherit'});
-await writeFile(OUT+'/README.txt','Captures réelles de la version compilée de Mission31, viewport mobile 390 × 844 (PNG 2x). Données de démonstration fictives, aucune donnée utilisateur réelle ni écriture en production. Les statistiques globales sont simulées à zéro. Écran administration : connexion seulement. Vidéo de présentation silencieuse, 1280 × 720, 24 fps, environ 52,5 s. Les captures complètes sont fournies pour les pages longues.\n');
+await writeFile(OUT+'/README.txt','Captures après installation effective du service worker et disparition vérifiée de la fenêtre d’installation. Captures réelles de la version compilée de Mission31, viewport mobile 390 × 844 (PNG 2x). Données de démonstration fictives, aucune donnée utilisateur réelle ni écriture en production. Les statistiques globales sont simulées à zéro. Écran administration : connexion seulement. Vidéo de présentation silencieuse, 1280 × 720, 24 fps, environ 52,5 s. Les captures complètes sont fournies pour les pages longues.\n');
