@@ -23,7 +23,22 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://rcuhvdmrtdsvpvlvbmlm.supabase.co
           VITE_SUPABASE_ANON_KEY: demo-not-a-real-key
-        run: npm run build
+        run: |
+          # Replace only the backend adapter in this disposable runner, never in production.
+          cat > src/supabase.js <<'DEMO'
+          export const supabaseEnabled = true;
+          export async function registerUser(){return true}
+          export async function markInstalled(){return true}
+          export async function syncProgress(){}
+          export async function fetchGlobalStats(){return {total_users:0,installed_users:0,completed_missions:0,completion_rate:0}}
+          export async function postShare(){return {ok:true}}
+          export async function getApprovedShares(){return [
+            {id:'demo-1',author_name:'Exemple · Lecteur A',message:'Une belle occasion de prendre du temps pour méditer et rester régulier dans ma lecture.',day_completed:7,created_at:new Date().toISOString()},
+            {id:'demo-2',author_name:'Exemple · Lecteur B',message:'Je découvre chaque jour de nouveaux passages. Courage à tous dans la mission !',day_completed:5,created_at:new Date().toISOString()}
+          ]}
+          export async function adminGetShares(){return []}
+          DEMO
+          npm run build
       - name: Capture screens and render video
         run: |
           npm run serve -- --port 4173 > /tmp/mission31-preview.log 2>&1 &
