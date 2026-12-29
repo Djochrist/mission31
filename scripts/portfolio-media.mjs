@@ -63,7 +63,7 @@ for(const [file,route] of pages){
 await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem('mission31:state:v1'));s.theme='dark';s.readerMode='night';localStorage.setItem('mission31:state:v1',JSON.stringify(s));});
 await page.reload({waitUntil:'domcontentloaded'});
 // The init script reinitializes on reload; set the dark theme through the real settings UI.
-await page.goto(base+'#/settings');await page.locator('.theme-opt').waitFor();
+await page.goto(base+'#/settings');await page.locator('.theme-opt').first().waitFor();
 const dark=page.locator('[data-action="theme-set"][data-theme="dark"], [data-action="theme"][data-theme="dark"], [data-theme="dark"].theme-opt');
 if(await dark.count())await dark.first().click();else await page.evaluate(()=>{const root=document.documentElement;root.setAttribute('data-theme','dark')});
 await page.goto(base+'#/home');await page.waitForTimeout(350);await page.evaluate(()=>document.documentElement.setAttribute('data-theme','dark'));await page.screenshot({path:CAP+'/20-accueil-sombre.png',animations:'disabled'});
